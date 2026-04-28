@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Библиотека промптов для бизнеса</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#F2EFE7;
+  --bg-2:#EAE6DB;
+  --ink:#0E0E0E;
+  --ink-soft:#3a3a3a;
+  --muted:#7a7568;
+  --rule:#1c1c1c;
+  --line:rgba(14,14,14,0.12);
+  --acid:#D8FF3C;
+  --blue:#2B4BFF;
+  --orange:#FF6A1F;
+  --violet:#7A4BFF;
+  --code-bg:#0E0E0E;
+  --code-ink:#F2EFE7;
+
+  --page-w: 794px;
+  --page-h: 1123px;
+  --pad-x: 56px;
+  --pad-y: 48px;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#1a1a1a;
+  font-family:'Space Grotesk', system-ui, sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  padding:32px 0;
+}
+
+/* Screen-only deck wrapper centers pages */
+.deck{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:24px;
+}
+
+/* Each page is exactly A4 */
+.page{
+  width:var(--page-w);
+  height:var(--page-h);
+  background:var(--bg);
+  position:relative;
+  overflow:hidden;
+  padding:var(--pad-y) var(--pad-x);
+  display:flex;
+  flex-direction:column;
+  box-shadow:0 24px 60px rgba(0,0,0,0.45);
+}
+
+/* Page chrome: header + footer rails */
+.page-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  font-family:'JetBrains Mono', monospace;
+  font-size:9px;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  color:var(--muted);
+  border-bottom:1px solid var(--line);
+  padding-bottom:14px;
+  margin-bottom:18px;
+}
+.page-header .doc{color:var(--ink);font-weight:500}
+.page-header .crumb{display:flex;gap:14px;align-items:center}
+.page-header .dot{width:6px;height:6px;background:var(--acid);border-radius:50%;display:inline-block}
+
+.page-footer{
+  margin-top:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-family:'JetBrains Mono', monospace;
+  font-size:9px;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  color:var(--muted);
+  border-top:1px solid var(--line);
+  padding-top:12px;
+}
+.page-footer .pgnum{color:var(--ink);font-weight:500}
+
+/* Typography */
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-0.02em;line-height:1.02}
+h1{font-size:64px;font-weight:700}
+h2{font-size:32px}
+h3{font-size:17px;letter-spacing:-0.01em}
+h4{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;font-family:'JetBrains Mono', monospace;font-weight:500;color:var(--ink-soft)}
+p{margin:0 0 8px 0;font-size:11px;line-height:1.5;color:var(--ink-soft)}
+.lead{font-size:13px;line-height:1.45;color:var(--ink)}
+.kicker{font-family:'JetBrains Mono', monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)}
+strong{color:var(--ink);font-weight:600}
+
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{font-size:11px;line-height:1.5;color:var(--ink-soft);padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+ul.clean li:last-child{border-bottom:none}
+ul.clean li::before{
+  content:"";
+  flex:0 0 auto;
+  width:12px;height:12px;
+  background:var(--acid);
+  margin-top:5px;
+  display:block;
+}
+
+/* COVER PAGE */
+.cover{padding:0;display:flex;flex-direction:column}
+.cover-top{
+  flex:0 0 auto;
+  padding:32px 56px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-family:'JetBrains Mono', monospace;
+  font-size:10px;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--ink);
+}
+.cover-mid{
+  flex:1;
+  padding:0 56px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  position:relative;
+}
+.cover-title{
+  font-size:88px;
+  font-weight:700;
+  letter-spacing:-0.04em;
+  line-height:0.88;
+  color:var(--ink);
+}
+.cover-title .accent{
+  background:var(--acid);
+  padding:0 12px 6px;
+  display:inline-block;
+  margin-top:8px;
+}
+.cover-strap{
+  margin-top:32px;
+  display:flex;
+  gap:20px;
+  align-items:flex-end;
+}
+.cover-strap .blurb{flex:1;font-size:13px;line-height:1.45;color:var(--ink);max-width:440px}
+.cover-bot{
+  flex:0 0 auto;
+  padding:28px 56px;
+  border-top:1px solid var(--rule);
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr 1fr;
+  gap:16px;
+  font-family:'JetBrains Mono', monospace;
+  font-size:9px;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+}
+.cover-bot .meta-label{color:var(--muted);margin-bottom:4px;display:block}
+.cover-bot .meta-val{color:var(--ink);font-weight:500;font-size:10px}
+
+/* Big graphic mark on cover */
+.cover-mark{
+  position:absolute;
+  right:56px;
+  top:24px;
+  width:140px;
+  height:140px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-template-rows:repeat(3,1fr);
+  gap:5px;
+}
+.cover-mark .cell{background:var(--bg-2);border:1px solid var(--line)}
+.cover-mark .cell.fill{background:var(--ink)}
+.cover-mark .cell.acid{background:var(--acid)}
+.cover-mark .cell.blue{background:var(--blue)}
+
+/* Section opener pages */
+.section-opener{
+  display:flex;
+  flex-direction:column;
+}
+.section-opener .num{
+  font-family:'JetBrains Mono', monospace;
+  font-size:11px;
+  letter-spacing:0.08em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.section-title{
+  font-size:54px;
+  font-weight:700;
+  line-height:0.95;
+  letter-spacing:-0.03em;
+  margin-top:16px;
+}
+
+/* Generic content rows */
+.content{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.split-7-5{display:grid;grid-template-columns:7fr 5fr;gap:24px}
+.split-5-7{display:grid;grid-template-columns:5fr 7fr;gap:24px}
+
+/* Cards */
+.card{
+  background:#fff;
+  border:1px solid var(--line);
+  padding:16px 16px 16px;
+  border-radius:0;
+  position:relative;
+}
+.card.dark{background:var(--ink);color:var(--code-ink)}
+.card.dark p, .card.dark h3, .card.dark h4{color:var(--code-ink)}
+.card.acid{background:var(--acid);color:var(--ink);border:none}
+.card.blue{background:var(--blue);color:#fff;border:none}
+.card.blue p, .card.blue h3{color:#fff}
+
+.card .num-big{
+  font-size:54px;
+  font-weight:700;
+  line-height:0.9;
+  letter-spacing:-0.04em;
+  font-family:'Space Grotesk', sans-serif;
+}
+
+/* Tag */
+.tag{
+  display:inline-block;
+  font-family:'JetBrains Mono', monospace;
+  font-size:9px;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  padding:3px 8px;
+  background:var(--ink);
+  color:var(--bg);
+  border-radius:999px;
+}
+.tag.acid{background:var(--acid);color:var(--ink)}
+.tag.blue{background:var(--blue);color:#fff}
+.tag.outline{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+
+/* Prompt code block */
+.prompt-block{
+  background:var(--code-bg);
+  color:var(--code-ink);
+  padding:20px 22px 22px;
+  font-family:'JetBrains Mono', monospace;
+  font-size:9.5px;
+  line-height:1.55;
+  position:relative;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+.prompt-block .pb-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+  padding-bottom:10px;
+  border-bottom:1px solid rgba(255,255,255,0.12);
+  font-size:9px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+}
+.prompt-block .pb-head .label{color:var(--acid);font-weight:500}
+.prompt-block .pb-head .copy{
+  background:var(--acid);
+  color:var(--ink);
+  padding:5px 12px;
+  font-weight:600;
+  border:none;
+  cursor:pointer;
+  font-family:inherit;
+  font-size:9px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.prompt-block .pb-head .copy:hover{background:#fff}
+.prompt-block .pb-body{white-space:pre-wrap}
+
+/* Numbered list with big numerals */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:grid;grid-template-columns:54px 1fr;gap:18px;align-items:start;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:none;padding-bottom:0}
+.step .n{font-family:'JetBrains Mono', monospace;font-size:20px;font-weight:500;color:var(--ink);letter-spacing:-0.02em}
+.step .body h4{font-family:'Space Grotesk', sans-serif;text-transform:none;letter-spacing:-0.01em;font-size:12px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.step .body p{font-size:10.5px;margin:0}
+
+/* Callout pill */
+.callout{
+  background:var(--acid);
+  padding:14px 20px;
+  display:flex;
+  gap:18px;
+  align-items:center;
+}
+.callout .ico{
+  width:38px;height:38px;
+  flex:0 0 auto;
+  background:var(--ink);
+  color:var(--acid);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'JetBrains Mono', monospace;
+  font-size:18px;
+  font-weight:700;
+}
+.callout p{margin:0;font-size:11.5px;color:var(--ink);font-weight:500;line-height:1.4}
+.callout.blue{background:var(--blue);color:#fff}
+.callout.blue .ico{background:#fff;color:var(--blue)}
+.callout.blue p{color:#fff}
+.callout.dark{background:var(--ink);color:#fff}
+.callout.dark .ico{background:var(--acid);color:var(--ink)}
+.callout.dark p{color:#fff}
+
+/* Formula box */
+.formula{
+  background:#fff;
+  padding:18px;
+  border:1px solid var(--ink);
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+  font-family:'JetBrains Mono', monospace;
+  font-size:11px;
+}
+.formula .chip{
+  background:var(--ink);
+  color:#fff;
+  padding:6px 10px;
+  font-weight:500;
+}
+.formula .chip.acid{background:var(--acid);color:var(--ink)}
+.formula .chip.blue{background:var(--blue);color:#fff}
+.formula .op{font-size:16px;color:var(--ink);font-weight:600;padding:0 2px}
+.formula .eq{font-size:18px;font-weight:700}
+.formula .out{font-size:11px;font-weight:600;color:var(--ink)}
+
+/* Nav strip on TOC */
+.toc-list{display:flex;flex-direction:column;gap:0}
+.toc-item{
+  display:grid;
+  grid-template-columns:42px 1fr 60px;
+  gap:18px;
+  align-items:center;
+  padding:14px 0;
+  border-bottom:1px solid var(--line);
+}
+.toc-item:first-child{border-top:1px solid var(--ink)}
+.toc-item .n{font-family:'JetBrains Mono', monospace;font-size:11px;color:var(--muted);letter-spacing:0.06em}
+.toc-item .t{font-size:17px;font-weight:600;letter-spacing:-0.01em;color:var(--ink)}
+.toc-item .pg{font-family:'JetBrains Mono', monospace;font-size:11px;color:var(--ink);text-align:right}
+.toc-item:hover{background:var(--bg-2)}
+
+/* Tip rows for "How to improve" */
+.tip-row{
+  display:grid;
+  grid-template-columns:170px 1fr;
+  gap:18px;
+  padding:9px 0;
+  border-bottom:1px solid var(--line);
+  align-items:start;
+}
+.tip-row:last-child{border-bottom:none}
+.tip-row h4{text-transform:none;letter-spacing:-0.01em;font-family:'Space Grotesk', sans-serif;font-size:12px;font-weight:600;color:var(--ink);margin:0}
+.tip-row .code-line{
+  background:var(--ink);
+  color:var(--code-ink);
+  font-family:'JetBrains Mono', monospace;
+  font-size:9.5px;
+  padding:10px 14px;
+  line-height:1.45;
+}
+
+/* Question grid */
+.q-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q-item{
+  background:#fff;
+  border:1px solid var(--line);
+  padding:10px 12px;
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+}
+.q-item .qn{font-family:'JetBrains Mono', monospace;font-size:13px;color:var(--ink);font-weight:500;line-height:1}
+.q-item .qt{font-size:11px;color:var(--ink);line-height:1.35}
+
+/* Mistake rows */
+.mistake{
+  border:1px solid var(--ink);
+  padding:14px 16px;
+  background:#fff;
+}
+.mistake .head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.mistake .head .n{font-family:'JetBrains Mono', monospace;font-size:16px;font-weight:600}
+.mistake .head h3{font-size:13px;font-weight:600;letter-spacing:-0.01em}
+.mistake .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.mistake .row .col{padding:8px 10px;font-family:'JetBrains Mono', monospace;font-size:9.5px;line-height:1.45}
+.mistake .row .bad{background:#FFE9E0;color:#7a2a10;border-left:3px solid var(--orange)}
+.mistake .row .good{background:#E9FFD3;color:#234a00;border-left:3px solid #6aa800}
+.mistake .row .col .lab{display:block;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px;font-weight:600}
+
+/* Final CTA */
+.cta{
+  background:var(--ink);
+  color:#fff;
+  padding:32px 36px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.cta h2{font-size:32px;color:#fff;letter-spacing:-0.03em;line-height:1}
+.cta h2 .h{background:var(--acid);color:var(--ink);padding:0 8px}
+.cta p{color:#cfcabc;font-size:12px;max-width:520px}
+.cta .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.cta .item{border:1px solid rgba(255,255,255,0.18);padding:10px 14px;display:flex;gap:14px;align-items:flex-start}
+.cta .item .b{font-family:'JetBrains Mono', monospace;font-size:10px;color:var(--acid);min-width:32px}
+.cta .item .t{font-size:11px;color:#fff;line-height:1.35}
+
+/* Vertical side rail (decorative) on opener */
+.rail{
+  position:absolute;
+  top:18mm;bottom:18mm;
+  right:6mm;
+  width:1px;
+  background:var(--line);
+}
+.rail::before{content:"";position:absolute;top:0;left:-3px;width:7px;height:7px;background:var(--acid);border-radius:50%}
+.rail::after{content:"";position:absolute;bottom:0;left:-3px;width:7px;height:7px;background:var(--ink);border-radius:50%}
+
+/* Marker - large prompt number badge */
+.bignum{
+  font-weight:700;
+  line-height:0.85;
+  letter-spacing:-0.06em;
+  color:var(--ink);
+  font-family:'Space Grotesk', sans-serif;
+  display:flex;
+  align-items:flex-start;
+  gap:6px;
+}
+.bignum .hash{color:var(--muted);font-weight:500;font-size:38px;line-height:1;margin-top:6px}
+.bignum em{font-style:normal;background:var(--acid);padding:0 10px 4px;display:inline-block;font-size:120px;line-height:0.9}
+
+/* Suits-list (kafe, salon...) */
+.suits{display:flex;flex-wrap:wrap;gap:5px}
+.suits .pill{
+  border:1px solid var(--ink);
+  padding:3px 9px;
+  font-family:'JetBrains Mono', monospace;
+  font-size:9px;
+  letter-spacing:0.04em;
+  color:var(--ink);
+  text-transform:uppercase;
+  border-radius:999px;
+  white-space:nowrap;
+}
+
+/* Divider with label */
+.divider{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-family:'JetBrains Mono', monospace;
+  font-size:9px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.divider .line{flex:1;height:1px;background:var(--line)}
+
+/* Print rules */
+@media print{
+  body{background:#fff;padding:0}
+  .deck{gap:0}
+  .page{box-shadow:none;page-break-after:always;break-after:page;margin:0}
+  .page:last-child{page-break-after:auto;break-after:auto}
+  @page{size:A4 portrait;margin:0}
+}
+
+/* Toast */
+.toast{
+  position:fixed;
+  left:50%;bottom:32px;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--acid);
+  font-family:'JetBrains Mono', monospace;
+  font-size:11pt;
+  padding:10px 18px;
+  border-radius:999px;
+  opacity:0;
+  pointer-events:none;
+  transition:all .25s ease;
+  z-index:1000;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media print{.toast{display:none}}
+
+/* Print button */
+.print-fab{
+  position:fixed;right:24px;bottom:24px;z-index:999;
+  background:var(--acid);color:var(--ink);
+  border:none;
+  font-family:'JetBrains Mono', monospace;
+  font-size:11pt;
+  font-weight:600;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  padding:14px 22px;
+  cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,0.4);
+}
+.print-fab:hover{background:#fff}
+@media print{.print-fab{display:none}}
+
+/* Decorative blocks */
+.deco-row{display:flex;gap:5px;margin-top:24px}
+.deco-row .b{height:36px;flex:1}
+.deco-row .b1{background:var(--ink)}
+.deco-row .b2{background:var(--acid)}
+.deco-row .b3{background:var(--bg-2)}
+.deco-row .b4{background:var(--blue)}
+.deco-row .b5{background:var(--ink)}
+.deco-row .b6{background:var(--bg-2)}
+
+/* Mini answer arrow */
+.arrow{font-family:'JetBrains Mono', monospace}
+
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+<!-- ============ PAGE 1 — COVER ============ -->
+<section class="page cover" data-screen-label="01 Cover">
+  <div class="cover-top">
+    <div>BUSINESS · PROMPT LIBRARY · 2026</div>
+    <div>v1.0 / RU</div>
+  </div>
+
+  <div class="cover-mid">
+    <div class="cover-mark" aria-hidden="true">
+      <div class="cell"></div><div class="cell fill"></div><div class="cell"></div>
+      <div class="cell acid"></div><div class="cell"></div><div class="cell fill"></div>
+      <div class="cell"></div><div class="cell blue"></div><div class="cell acid"></div>
+    </div>
+
+    <div class="kicker" style="margin-bottom:10mm">↘ мини-гайд для малого бизнеса</div>
+    <div class="cover-title">
+      Библиотека<br/>
+      промптов<br/>
+      <span class="accent">для бизнеса.</span>
+    </div>
+
+    <div class="cover-strap">
+      <div class="blurb">
+        <strong>5 универсальных AI-запросов,</strong> которые помогают быстрее анализировать,
+        упаковывать и развивать малый проект — без агентств, без воды и без магии.
+      </div>
+    </div>
+
+    <div class="deco-row">
+      <div class="b b1"></div><div class="b b2"></div><div class="b b3"></div>
+      <div class="b b4"></div><div class="b b5"></div><div class="b b6"></div>
+    </div>
+  </div>
+
+  <div class="cover-bot">
+    <div><span class="meta-label">Формат</span><span class="meta-val">A4 · 12 стр.</span></div>
+    <div><span class="meta-label">Для кого</span><span class="meta-val">Малый бизнес</span></div>
+    <div><span class="meta-label">Время</span><span class="meta-val">15 минут чтения</span></div>
+    <div><span class="meta-label">Уровень</span><span class="meta-val">Начальный → средний</span></div>
+  </div>
+</section>
+
+<!-- ============ PAGE 2 — TOC + WHO IS IT FOR ============ -->
+<section class="page" data-screen-label="02 Содержание">
+  <div class="page-header">
+    <div class="doc">Библиотека промптов · Содержание</div>
+    <div class="crumb"><span class="dot"></span><span>02 / 12</span></div>
+  </div>
+
+  <div class="content">
+    <div class="kicker">↘ навигация</div>
+    <h2 style="margin-top:4mm">Что внутри.</h2>
+
+    <div class="toc-list" style="margin-top:4mm">
+      <div class="toc-item"><span class="n">01</span><span class="t">Кому полезен документ</span><span class="pg">с. 03</span></div>
+      <div class="toc-item"><span class="n">02</span><span class="t">Как пользоваться промптами</span><span class="pg">с. 03</span></div>
+      <div class="toc-item"><span class="n">03</span><span class="t">Формула хорошего AI-запроса</span><span class="pg">с. 04</span></div>
+      <div class="toc-item"><span class="n">04</span><span class="t">5 универсальных промптов</span><span class="pg">с. 05</span></div>
+      <div class="toc-item"><span class="n">05</span><span class="t">Как улучшать ответы AI</span><span class="pg">с. 09</span></div>
+      <div class="toc-item"><span class="n">06</span><span class="t">Мини-анкета для кастомизации</span><span class="pg">с. 10</span></div>
+      <div class="toc-item"><span class="n">07</span><span class="t">Частые ошибки и как их избегать</span><span class="pg">с. 11</span></div>
+      <div class="toc-item"><span class="n">08</span><span class="t">Финальный блок</span><span class="pg">с. 12</span></div>
+    </div>
+
+    <div class="callout dark" style="margin-top:8mm">
+      <div class="ico">★</div>
+      <p>Главная идея простая: AI даёт хороший результат не тогда, когда ему задают общий вопрос, а когда ему дают понятный контекст, цель, ограничения и формат ответа.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div>Библиотека промптов / 2026</div>
+    <div class="pgnum">02</div>
+  </div>
+</section>
+
+<!-- ============ PAGE 3 — Who is this for + How to use ============ -->
+<section class="page" data-screen-label="03 Кому полезен">
+  <div class="page-header">
+    <div class="doc">01 · Кому полезен документ</div>
+    <div class="crumb"><span class="dot"></span><span>03 / 12</span></div>
+  </div>
+
+  <div class="content">
+    <div class="split-7-5">
+      <div>
+        <div class="kicker">↘ раздел 01</div>
+        <h2 style="margin-top:4mm">Кому полезен<br/>этот файл.</h2>
+        <p class="lead" style="margin-top:6mm">Документ собран для владельцев малого бизнеса, экспертов, самозанятых, локальных проектов и небольших команд, которые хотят использовать AI <strong>как рабочий инструмент</strong>, а не ради эксперимента.</p>
+      </div>
+      <div>
+        <ul class="clean">
+          <li><span>запускаете или развиваете малый бизнес</span></li>
+          <li><span>хотите лучше понять свою аудиторию</span></li>
+          <li><span>не знаете, как упаковать продукт</span></li>
+          <li><span>идеи для контента быстро заканчиваются</span></li>
+          <li><span>хотите улучшить продажи и сервис</span></li>
+          <li><span>хотите начать использовать AI, но не знаете, с чего</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="divider" style="margin-top:6mm"><span>02 · Как пользоваться промптами</span><span class="line"></span></div>
+
+    <h3 style="margin-top:1mm">Шесть шагов от копирования до результата.</h3>
+
+    <div class="steps" style="margin-top:5mm">
+      <div class="step"><div class="n">01</div><div class="body"><h4>Выберите промпт под задачу</h4><p>Каждый из пяти промптов закрывает свою область — анализ, аудитория, упаковка, контент, клиентский опыт.</p></div></div>
+      <div class="step"><div class="n">02</div><div class="body"><h4>Скопируйте его полностью</h4><p>Используйте кнопку «Копировать» на карточке промпта — в HTML-версии этого гайда.</p></div></div>
+      <div class="step"><div class="n">03</div><div class="body"><h4>Замените данные в [квадратных скобках]</h4><p>Подставьте свою нишу, продукт, аудиторию, цены и текущие проблемы.</p></div></div>
+      <div class="step"><div class="n">04</div><div class="body"><h4>Добавьте конкретику</h4><p>Чем точнее вводные — тем полезнее ответ. Напишите больше, чем кажется нужным.</p></div></div>
+      <div class="step"><div class="n">05</div><div class="body"><h4>Отправьте в ChatGPT, Claude или другой AI</h4><p>Промпты универсальны и работают одинаково хорошо в любом современном AI-инструменте.</p></div></div>
+      <div class="step"><div class="n">06</div><div class="body"><h4>Задавайте уточняющие вопросы</h4><p>Первый ответ — черновик. Просите сократить, переформулировать, добавить примеры.</p></div></div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div>Библиотека промптов / 2026</div>
+    <div class="pgnum">03</div>
+  </div>
+</section>
+
+<!-- ============ PAGE 4 — Formula ============ -->
+<section class="page" data-screen-label="04 Формула">
+  <div class="page-header">
+    <div class="doc">03 · Формула хорошего AI-запроса</div>
+    <div class="crumb"><span class="dot"></span><span>04 / 12</span></div>
+  </div>
+
+  <div class="content">
+    <div class="kicker">↘ раздел 03</div>
+    <h2 style="margin-top:4mm">Формула хорошего<br/>AI-запроса.</h2>
+    <p class="lead" style="margin-top:5mm">Промпт, который реально работает, — это не один вопрос, а маленький бриф из шести слотов. Запомните формулу:</p>
+
+    <div class="formula" style="margin-top:5mm">
+      <span class="chip">Контекст</span>
+      <span class="op">+</span>
+      <span class="chip">Цель</span>
+      <span class="op">+</span>
+      <span class="chip acid">Аудитория</span>
+      <span class="op">+</span>
+      <span class="chip">Ограничения</span>
+      <span class="op">+</span>
+      <span class="chip blue">Формат ответа</span>
+      <span class="eq">&nbsp;=&nbsp;</span>
+      <span class="out">полезный результат</span>
+    </div>
+
+    <h3 style="margin-top:8mm">Что нужно указывать перед любым промптом.</h3>
+
+    <div class="three-col" style="margin-top:5mm">
+      <div class="card">
+        <div class="kicker" style="color:var(--blue)">01 / тип бизнеса</div>
+        <h3 style="margin-top:3mm;font-size:14pt">Ваша ниша</h3>
+        <p style="margin-top:3mm">Кафе, салон красоты, магазин одежды, дизайн-студия, онлайн-школа, сервис, производство, экспертные услуги.</p>
+      </div>
+      <div class="card">
+        <div class="kicker" style="color:var(--blue)">02 / продукт</div>
+        <h3 style="margin-top:3mm;font-size:14pt">Что вы продаёте</h3>
+        <p style="margin-top:3mm">Продукт или услуга, в каком формате, по какой цене, что входит в стоимость.</p>
+      </div>
+      <div class="card">
+        <div class="kicker" style="color:var(--blue)">03 / аудитория</div>
+        <h3 style="margin-top:3mm;font-size:14pt">Кто ваш клиент</h3>
+        <p style="margin-top:3mm">Кто покупает, что ему важно, какие у него боли, желания и сомнения.</p>
+      </div>
+      <div class="card">
+        <div class="kicker" style="color:var(--blue)">04 / задача</div>
+        <h3 style="margin-top:3mm;font-size:14pt">Что хотите получить</h3>
+        <p style="margin-top:3mm">Идеи, анализ, текст, стратегию, план, структуру, гипотезы или улучшения.</p>
+      </div>
+      <div class="card">
+        <div class="kicker" style="color:var(--blue)">05 / ограничения</div>
+        <h3 style="margin-top:3mm;font-size:14pt">Реальные рамки</h3>
+        <p style="margin-top:3mm">Бюджет, сроки, команда, регион, сезонность, ресурсы, узнаваемость бренда.</p>
+      </div>
+      <div class="card acid">
+        <div class="kicker">06 / формат</div>
+        <h3 style="margin-top:3mm;font-size:14pt">Как оформить ответ</h3>
+        <p style="margin-top:3mm;color:var(--ink)">Таблица, список, план на неделю, чек-лист, структура презентации, сценарий, гипотезы.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div>Библиотека промптов / 2026</div>
+    <div class="pgnum">04</div>
+  </div>
+</section>
+
+<!-- ============ PAGE 5 — PROMPT 01 ============ -->
+<section class="page" data-screen-label="05 Промпт 01">
+  <div class="page-header">
+    <div class="doc">04 · Промпт №1 — анализ бизнеса</div>
+    <div class="crumb"><span class="dot"></span><span>05 / 12</span></div>
+  </div>
+
+  <div class="content">
+    <div class="split-5-7" style="align-items:end">
+      <div>
+        <div class="kicker">↘ промпт</div>
+        <div class="bignum"><span class="hash">№</span><em>01</em></div>
+      </div>
+      <div>
+        <h2 style="font-size:30pt;line-height:1.0;letter-spacing:-0.02em">Анализ бизнеса<br/>и поиск точек роста.</h2>
+        <p class="lead" style="margin-top:4mm">Помогает посмотреть на бизнес со стороны: найти слабые места, точки роста и конкретные действия, которые можно сделать уже сейчас.</p>
+        <div class="suits" style="margin-top:4mm">
+          <span class="pill">Кафе</span><span class="pill">Салоны</span><span class="pill">Студии</span><span class="pill">Магазины</span><span class="pill">Онлайн-проекты</span><span class="pill">Эксперты</span><span class="pill">Локальные сервисы</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="prompt-block" style="margin-top:5mm">
+      <div class="pb-head">
+        <div class="label">▍ prompt_01_business_audit.txt</div>
+        <button class="copy" data-copy="p1">⧉ Скопировать</button>
+      </div>
+<div class="pb-body" id="p1">Ты — бизнес-аналитик и стратег по развитию малого бизнеса.
+Проанализируй мой бизнес и найди точки роста.
+
+Контекст:
+- Тип бизнеса: [укажите нишу]
+- Продукт или услуга: [что вы продаёте]
+- Целевая аудитория: [кто покупает]
+- Средний чек: [если известно]
+- Каналы продаж: [Instagram, сайт, офлайн-точка, сарафан, маркетплейсы, Telegram, партнёры и т.д.]
+- Главная проблема сейчас: [мало клиентов / низкие продажи / слабое позиционирование / мало повторных покупок / нет системы продвижения / другое]
+- Ограничения: [бюджет, команда, сроки, регион, сезонность]
+
+Что нужно сделать:
+1. Кратко опиши текущее положение бизнеса.
+2. Найди 5 слабых мест, которые могут мешать росту.
+3. Предложи 5 точек роста.
+4. Раздели идеи на быстрые, среднесрочные и стратегические.
+5. Предложи 3 действия, которые можно сделать уже на этой неделе.
+6. Объясни, какой результат может дать каждое действие.
+
+Ответ дай структурированно, без воды, с конкретными примерами для моей ниши.</div>
+    </div>
+
+    <div class="callout">
+      <div class="ico">→</div>
+      <p><strong>Совет.</strong> Чем больше фактов вы добавите — текущие продажи, сезонность, портрет клиента, конкурентов, географию и то, что уже пробовали, — тем точнее будет результат.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div>Промпт №1 · Анализ бизнеса</div>
+    <div class="pgnum">05</div>
+  </div>
+</section>
+
+<!-- ============ PAGE 6 — PROMPT 02 ============ -->
+<section class="page" data-screen-label="06 Промпт 02">
+  <div class="page-header">
+    <div class="doc">04 · Промпт №2 — портрет аудитории</div>
+    <div class="crumb"><span class="dot"></span><span>06 / 12</span></div>
+  </div>
+
+  <div class="content">
+    <div class="split-5-7" style="align-items:end">
+      <div>
+        <div class="kicker">↘ промпт</div>
+        <div class="bignum"><span class="hash">№</span><em>02</em></div>
+      </div>
+      <div>
+        <h2 style="font-size:30pt;line-height:1.0;letter-spacing:-0.02em">Портрет<br/>целевой аудитории.</h2>
+        <p class="lead" style="margin-top:4mm">Помогает понять клиентов: кто они, почему покупают, чего боятся, на что обращают внимание и какие аргументы могут сработать.</p>
+        <div class="suits" style="margin-top:4mm">
+          <span class="pill">Услуги</span><span class="pill">Общепит</span><span class="pill">Ритейл</span><span class="pill">Образование</span><span class="pill">Красота</span><span class="pill">Wellness</span><span class="pill">Digital</span><span class="pill">Личный бренд</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="prompt-block" style="margin-top:5mm">
+      <div class="pb-head">
+        <div class="label">▍ prompt_02_audience.txt</div>
+        <button class="copy" data-copy="p2">⧉ Скопировать</button>
+      </div>
+<div class="pb-body" id="p2">Ты — маркетолог-исследователь и специалист по целевой аудитории.
+Помоги мне глубоко описать целевую аудиторию моего бизнеса.
+
+Контекст:
+- Тип бизнеса: [укажите нишу]
+- Продукт или услуга: [что вы продаёте]
+- Цена или средний чек: [укажите, если известно]
+- География: [город / страна / онлайн / локально]
+- Текущие клиенты: [кто уже покупает, если известно]
+- Желаемые клиенты: [кого хотите привлечь]
+- Главная задача: [продажи / упаковка / контент / запуск / улучшение сервиса / другое]
+
+Что нужно сделать:
+1. Раздели аудиторию на 3–5 основных сегментов.
+2. Для каждого сегмента опиши:
+   - кто это;
+   - какие у него потребности;
+   - какие боли и страхи;
+   - что мотивирует к покупке;
+   - какие возражения могут возникать;
+   - какие формулировки и смыслы могут его зацепить.
+3. Определи самый перспективный сегмент для быстрого роста.
+4. Предложи, как говорить с этой аудиторией в контенте и продажах.
+5. Дай примеры фраз, офферов и тем контента для каждого сегмента.
+
+Ответ оформи в понятной структуре. Избегай абстрактных формулировок, давай прикладные выводы.</div>
+    </div>
+
+    <div class="callout blue">
+      <div class="ico">→</div>
+      <p><strong>Совет.</strong> Добавьте реальные наблюдения: кто чаще покупает, какие вопросы задают клиенты, что им нравится, почему они сомневаются, какие отзывы уже были.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div>Промпт №2 · Аудитория</div>
+    <div class="pgnum">06</div>
+  </div>
+</section>
+
+<!-- ============ PAGE 7 — PROMPT 03 ============ -->
+<section class="page" data-screen-label="07 Промпт 03">
+  <div class="page-header">
+    <div class="doc">04 · Промпт №3 — упаковка</div>
+    <div class="crumb"><span class="dot"></span><span>07 / 12</span></div>
+  </div>
+
+  <div class="content">
+    <div class="split-5-7" style="align-items:end">
+      <div>
+        <div class="kicker">↘ промпт</div>
+        <div class="bignum"><span class="hash">№</span><em>03</em></div>
+      </div>
+      <div>
+        <h2 style="font-size:30pt;line-height:1.0;letter-spacing:-0.02em">Упаковка продукта<br/>или услуги.</h2>
+        <p class="lead" style="margin-top:4mm">Помогает сформулировать ценность, сильный оффер, преимущества и понятное описание для сайта, соцсетей или коммерческого предложения.</p>
+        <div class="suits" style="margin-top:4mm">
+          <span class="pill">Услуги</span><span class="pill">Физ. продукты</span><span class="pill">Эксперты</span><span class="pill">Локальный бизнес</span><span class="pill">Онлайн-сервисы</span><span class="pill">Личный бренд</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="prompt-block" style="margin-top:5mm">
+      <div class="pb-head">
+        <div class="label">▍ prompt_03_packaging.txt</div>
+        <button class="copy" data-copy="p3">⧉ Скопировать</button>
+      </div>
+<div class="pb-body" id="p3">Ты — эксперт по позиционированию, упаковке продуктов и созданию сильных офферов.
+Помоги мне упаковать мой продукт или услугу так, чтобы клиент быстрее понял ценность и захотел купить.
+
+Контекст:
+- Что я продаю: [продукт или услуга]
+- Для кого это: [целевая аудитория]
+- Главная проблема клиента: [какую задачу или боль решает продукт]
+- Основной результат для клиента: [что человек получает после покупки]
+- Цена или уровень цены: [низкий / средний / высокий / премиальный / точная цена]
+- Конкуренты или альтернативы: [с кем сравнивают]
+- Мои сильные стороны: [опыт, качество, сервис, скорость, стиль, подход, уникальность]
+- Где будет использоваться упаковка: [сайт / Instagram / Telegram / презентация / КП / карточка товара]
+
+Что нужно сделать:
+1. Сформулируй понятное позиционирование продукта.
+2. Предложи 5 вариантов оффера.
+3. Опиши ключевую ценность продукта простым языком.
+4. Сформулируй 5 преимуществ без банальностей.
+5. Найди возможные возражения клиента и ответы на них.
+6. Предложи короткое описание продукта.
+7. Предложи более продающее описание продукта.
+8. Дай 3 варианта заголовка для первого экрана сайта или поста.
+
+Стиль ответа: конкретный, современный, без канцелярита и громких пустых обещаний.</div>
+    </div>
+
+    <div class="callout">
+      <div class="ico">→</div>
+      <p><strong>Совет.</strong> Уточните, где будет использоваться текст. Упаковка для сайта, соцсетей, презентации и карточки товара должна звучать по-разному.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div>Промпт №3 · Упаковка</div>
+    <div class="pgnum">07</div>
+  </div>
+</section>
+
+<!-- ============ PAGE 8 — PROMPT 04 + 05 (combined slim) — actually keep one per page ============ -->
+<section class="page" data-screen-label="08 Промпт 04">
+  <div class="page-header">
+    <div class="doc">04 · Промпт №4 — контент-план</div>
+    <div class="crumb"><span class="dot"></span><span>08 / 12</span></div>
+  </div>
+
+  <div class="content">
+    <div class="split-5-7" style="align-items:end">
+      <div>
+        <div class="kicker">↘ промпт</div>
+        <div class="bignum"><span class="hash">№</span><em>04</em></div>
+      </div>
+      <div>
+        <h2 style="font-size:30pt;line-height:1.0;letter-spacing:-0.02em">Контент-план<br/>для продвижения.</h2>
+        <p class="lead" style="margin-top:4mm">Идеи под разные задачи: привлечение, доверие, продажи, экспертность, вовлечение и прогрев аудитории.</p>
+        <div class="suits" style="margin-top:4mm">
+          <span class="pill">Instagram</span><span class="pill">Telegram</span><span class="pill">VK</span><span class="pill">Email</span><span class="pill">Блоги</span><span class="pill">Личный бренд</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="prompt-block" style="margin-top:5mm">
+      <div class="pb-head">
+        <div class="label">▍ prompt_04_content_plan.txt</div>
+        <button class="copy" data-copy="p4">⧉ Скопировать</button>
+      </div>
+<div class="pb-body" id="p4">Ты — контент-стратег и SMM-специалист для малого бизнеса.
+Создай для меня контент-план, который поможет продвигать бизнес и привлекать клиентов.
+
+Контекст:
+- Тип бизнеса: [укажите нишу]
+- Продукт или услуга: [что продаёте]
+- Целевая аудитория: [кто клиент]
+- Площадка для контента: [Instagram / Telegram / VK / email / блог / другое]
+- Цель контента: [привлечение / продажи / доверие / экспертность / запуск / удержание]
+- Тон общения: [дружелюбный / экспертный / дерзкий / спокойный / премиальный / простой]
+- Частота публикаций: [например, 3 раза в неделю]
+- Что важно не использовать: [темы, стиль, обещания, которые не подходят]
+
+Что нужно сделать:
+1. Предложи 5 контент-направлений для моего бизнеса.
+2. Составь контент-план на 2 недели.
+3. Для каждой идеи укажи: тему, цель, формат, описание, пример заголовка.
+4. Добавь идеи для продающего, экспертного, вовлекающего и имиджевого контента.
+5. Предложи 5 сторис или коротких постов, которые можно сделать быстро.
+6. Дай рекомендации, как не делать контент скучным и однотипным.
+
+Ответ оформи в таблице.</div>
+    </div>
+
+    <div class="callout blue">
+      <div class="ico">→</div>
+      <p><strong>Совет.</strong> Контент для Telegram звучит иначе, чем для Instagram, а экспертный стиль — иначе, чем дерзкий digital-тон. Уточняйте площадку и голос бренда.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div>Промпт №4 · Контент</div>
+    <div class="pgnum">08</div>
+  </div>
+</section>
+
+<!-- ============ PAGE 9 — PROMPT 05 ============ -->
+<section class="page" data-screen-label="09 Промпт 05">
+  <div class="page-header">
+    <div class="doc">04 · Промпт №5 — клиентский опыт</div>
+    <div class="crumb"><span class="dot"></span><span>09 / 12</span></div>
+  </div>
+
+  <div class="content">
+    <div class="split-5-7" style="align-items:end">
+      <div>
+        <div class="kicker">↘ промпт</div>
+        <div class="bignum"><span class="hash">№</span><em>05</em></div>
+      </div>
+      <div>
+        <h2 style="font-size:30pt;line-height:1.0;letter-spacing:-0.02em">Улучшение<br/>клиентского опыта.</h2>
+        <p class="lead" style="margin-top:4mm">Помогает найти, где клиенту неудобно или не хватает внимания, и как улучшить путь от первого контакта до повторной покупки.</p>
+        <div class="suits" style="margin-top:4mm">
+          <span class="pill">Кафе</span><span class="pill">Салоны</span><span class="pill">Сервисы</span><span class="pill">Магазины</span><span class="pill" style="white-space:nowrap">Онлайн-школы</span><span class="pill">Услуги</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="prompt-block" style="margin-top:5mm">
+      <div class="pb-head">
+        <div class="label">▍ prompt_05_cx.txt</div>
+        <button class="copy" data-copy="p5">⧉ Скопировать</button>
+      </div>
+<div class="pb-body" id="p5">Ты — CX-специалист и консультант по клиентскому опыту для малого бизнеса.
+Проанализируй клиентский путь в моём бизнесе и предложи, как его улучшить.
+
+Контекст:
+- Тип бизнеса: [укажите нишу]
+- Продукт или услуга: [что продаёте]
+- Кто клиент: [целевая аудитория]
+- Где клиент впервые узнаёт о нас: [соцсети / реклама / сарафан / сайт / офлайн / маркетплейс]
+- Как происходит покупка: [онлайн / офлайн / через менеджера / через сайт / через сообщения]
+- Что происходит после покупки: [доставка / визит / консультация / сопровождение]
+- Главные проблемы сейчас: [мало повторных / долгие сомнения / много вопросов / негатив / нет системы]
+- Ограничения: [бюджет, команда, время, технические возможности]
+
+Что нужно сделать:
+1. Опиши путь клиента по этапам: знакомство → интерес → выбор → покупка → получение → повтор.
+2. Найди слабые места на каждом этапе.
+3. Предложи конкретные улучшения для каждого этапа.
+4. Раздели улучшения на бесплатные, бюджетные и более сложные.
+5. Предложи 5 идей, которые повысят повторные покупки.
+6. Предложи 5 идей, которые помогут клиенту почувствовать заботу и доверие.
+7. Составь короткий план внедрения на ближайшие 2 недели.
+
+Ответ дай в формате таблицы: этап / проблема / улучшение / сложность / эффект.</div>
+    </div>
+
+    <div class="callout">
+      <div class="ico">→</div>
+      <p><strong>Совет.</strong> Опишите реальный путь клиента подробно. Где он видит вас впервые? Что убеждает? Где сомневается? Что происходит после оплаты?</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div>Промпт №5 · CX</div>
+    <div class="pgnum">09</div>
+  </div>
+</section>
+
+<!-- ============ PAGE 10 — How to improve answers ============ -->
+<section class="page" data-screen-label="10 Уточнения">
+  <div class="page-header">
+    <div class="doc">05 · Как улучшать ответы AI</div>
+    <div class="crumb"><span class="dot"></span><span>10 / 12</span></div>
+  </div>
+
+  <div class="content">
+    <div class="kicker">↘ раздел 05</div>
+    <h2 style="margin-top:4mm">Как улучшать<br/>ответы AI.</h2>
+    <p class="lead" style="margin-top:4mm">Первый ответ AI — это черновик. Чтобы получить точный, полезный и применимый результат, отправляйте уточняющие запросы. Девять рабочих формулировок:</p>
+
+    <div class="tip-row">
+      <h4>Уточнение под нишу</h4>
+      <div class="code-line">Сделай ответ более конкретным для бизнеса в нише [укажите нишу].</div>
+    </div>
+    <div class="tip-row">
+      <h4>Под минимальный бюджет</h4>
+      <div class="code-line">Предложи варианты с минимальным бюджетом и без привлечения дополнительных специалистов.</div>
+    </div>
+    <div class="tip-row">
+      <h4>Под быстрый результат</h4>
+      <div class="code-line">Выбери из предложенных идей только те, которые можно внедрить в течение 7 дней.</div>
+    </div>
+    <div class="tip-row">
+      <h4>Формат таблицы</h4>
+      <div class="code-line">Оформи ответ в таблице: задача / действие / срок / сложность / ожидаемый результат.</div>
+    </div>
+    <div class="tip-row">
+      <h4>Простыми словами</h4>
+      <div class="code-line">Перепиши ответ простым языком для владельца малого бизнеса без маркетингового жаргона.</div>
+    </div>
+    <div class="tip-row">
+      <h4>Больше примеров</h4>
+      <div class="code-line">Дай 10 конкретных примеров именно для моей ниши.</div>
+    </div>
+    <div class="tip-row">
+      <h4>Более продающий вариант</h4>
+      <div class="code-line">Сделай формулировки более продающими, но без агрессивных обещаний и давления на клиента.</div>
+    </div>
+    <div class="tip-row">
+      <h4>Более дерзкий тон</h4>
+      <div class="code-line">Перепиши это в более современном, дерзком digital-стиле, но без перегруза и кринжа.</div>
+    </div>
+    <div class="tip-row">
+      <h4>Проверка на реалистичность</h4>
+      <div class="code-line">Оцени идеи критически. Какие реалистичны для малого бизнеса, а какие могут быть слишком сложными?</div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div>Уточняющие запросы</div>
+    <div class="pgnum">10</div>
+  </div>
+</section>
+
+<!-- ============ PAGE 11 — Mini-survey + Mistakes ============ -->
+<section class="page" data-screen-label="11 Анкета и ошибки">
+  <div class="page-header">
+    <div class="doc">06 · Мини-анкета + 07 · Ошибки</div>
+    <div class="crumb"><span class="dot"></span><span>11 / 12</span></div>
+  </div>
+
+  <div class="content">
+    <div class="kicker">↘ раздел 06</div>
+    <h3 style="margin-top:3mm;font-size:22pt">Мини-анкета для кастомизации.</h3>
+    <p style="margin-top:3mm;max-width:150mm">Заполните перед использованием любого промпта — вставляйте в начало запроса, чтобы AI лучше понимал контекст.</p>
+
+    <div class="q-grid" style="margin-top:5mm">
+      <div class="q-item"><div class="qn">01</div><div class="qt">Чем занимается мой бизнес?</div></div>
+      <div class="q-item"><div class="qn">02</div><div class="qt">Что именно я продаю?</div></div>
+      <div class="q-item"><div class="qn">03</div><div class="qt">Кто мой клиент?</div></div>
+      <div class="q-item"><div class="qn">04</div><div class="qt">Почему клиент покупает у меня?</div></div>
+      <div class="q-item"><div class="qn">05</div><div class="qt">Какие боли и желания у клиента?</div></div>
+      <div class="q-item"><div class="qn">06</div><div class="qt">Какой средний чек?</div></div>
+      <div class="q-item"><div class="qn">07</div><div class="qt">Где клиент узнаёт о бизнесе?</div></div>
+      <div class="q-item"><div class="qn">08</div><div class="qt">Какие каналы продаж я использую?</div></div>
+      <div class="q-item"><div class="qn">09</div><div class="qt">Какая главная проблема сейчас?</div></div>
+      <div class="q-item"><div class="qn">10</div><div class="qt">Какие ограничения по бюджету и команде?</div></div>
+      <div class="q-item"><div class="qn">11</div><div class="qt">Какой результат я хочу от AI?</div></div>
+      <div class="q-item"><div class="qn">12</div><div class="qt">В каком формате нужен ответ?</div></div>
+    </div>
+
+    <div class="divider" style="margin-top:7mm"><span>07 · Частые ошибки</span><span class="line"></span></div>
+
+    <div class="two-col" style="margin-top:3mm">
+      <div class="mistake">
+        <div class="head"><div class="n">01</div><h3>Слишком общий запрос</h3></div>
+        <div class="row">
+          <div class="col bad"><span class="lab">плохо</span>Придумай идеи для бизнеса.</div>
+          <div class="col good"><span class="lab">лучше</span>Придумай 10 идей для продвижения кофейни в СПб с бюджетом 10 000 ₽/мес. Аудитория — девушки 23–35.</div>
+        </div>
+      </div>
+      <div class="mistake">
+        <div class="head"><div class="n">02</div><h3>Нет контекста</h3></div>
+        <p style="margin-top:2mm;font-size:10.5pt">AI не знает ваш бизнес, если вы его не описали. Чем точнее вводные, тем полезнее результат.</p>
+      </div>
+      <div class="mistake">
+        <div class="head"><div class="n">03</div><h3>Нет формата ответа</h3></div>
+        <p style="margin-top:2mm;font-size:10.5pt">Без формата получите длинный неудобный текст. Просите таблицу, список, чек-лист или структуру.</p>
+      </div>
+      <div class="mistake">
+        <div class="head"><div class="n">04</div><h3>Остановка после первого ответа</h3></div>
+        <p style="margin-top:2mm;font-size:10.5pt">Первый ответ — черновик. Просите AI уточнить, сократить, адаптировать или критически оценить.</p>
+      </div>
+    </div>
+
+    <div class="callout dark" style="margin-top:5mm">
+      <div class="ico">!</div>
+      <p><strong>Ошибка №5 — слепое копирование.</strong> AI помогает думать, но не заменяет вашу экспертизу. Проверяйте идеи на реалистичность, соответствие бренду и ресурсам бизнеса.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div>Анкета · Ошибки</div>
+    <div class="pgnum">11</div>
+  </div>
+</section>
+
+<!-- ============ PAGE 12 — FINAL ============ -->
+<section class="page" data-screen-label="12 Финал">
+  <div class="page-header">
+    <div class="doc">08 · Финальный блок</div>
+    <div class="crumb"><span class="dot"></span><span>12 / 12</span></div>
+  </div>
+
+  <div class="content">
+    <div class="kicker">↘ финал</div>
+    <h2 style="margin-top:4mm;font-size:38pt;line-height:0.95">Эта библиотека —<br/>стартовая точка.</h2>
+    <p class="lead" style="margin-top:5mm;max-width:160mm">Универсальные промпты помогают быстро включить AI в работу: проанализировать бизнес, понять клиентов, упаковать продукт, придумать контент и улучшить клиентский опыт. Но максимальный результат появляется тогда, когда AI-запросы адаптированы под конкретную нишу, продукт и стиль коммуникации.</p>
+
+    <div class="cta" style="margin-top:7mm">
+      <div class="kicker" style="color:var(--acid)">↘ индивидуальная настройка</div>
+      <h2>Можно собрать <span class="h">персональную</span><br/>библиотеку под ваш бизнес.</h2>
+      <p>Вместо универсальных шаблонов — система промптов, заточенная под вашу нишу, аудиторию, продукт и регулярные процессы. Меньше рутины, быстрее решения.</p>
+
+      <div class="grid">
+        <div class="item"><div class="b">01</div><div class="t">Персональная библиотека под нишу</div></div>
+        <div class="item"><div class="b">02</div><div class="t">AI-ассистент для контента, продаж и аналитики</div></div>
+        <div class="item"><div class="b">03</div><div class="t">Промпты и сценарии для команды</div></div>
+        <div class="item"><div class="b">04</div><div class="t">Шаблоны для анализа и планирования</div></div>
+        <div class="item"><div class="b">05</div><div class="t">Сценарии работы с клиентами</div></div>
+        <div class="item"><div class="b">06</div><div class="t">Регулярные AI-процессы в команде</div></div>
+      </div>
+    </div>
+
+    <p style="margin-top:6mm;font-size:13pt;color:var(--ink);max-width:160mm"><strong>AI не заменяет предпринимателя.</strong> Он помогает быстрее думать, структурировать идеи, видеть слабые места и превращать хаос в понятные действия.</p>
+  </div>
+
+  <div class="page-footer">
+    <div>Конец документа · Спасибо за внимание</div>
+    <div class="pgnum">12 / 12</div>
+  </div>
+</section>
+
+</div>
+
+<button class="print-fab" onclick="window.print()">⎙ Сохранить в PDF</button>
+<div class="toast" id="toast">Промпт скопирован ✓</div>
+
+<script>
+document.querySelectorAll('.copy').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    const id = btn.getAttribute('data-copy');
+    const el = document.getElementById(id);
+    if(!el) return;
+    const text = el.innerText;
+    try{
+      await navigator.clipboard.writeText(text);
+    }catch(e){
+      const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();
+    }
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    btn.textContent = '✓ Скопировано';
+    setTimeout(()=>{toast.classList.remove('show');btn.textContent='⧉ Скопировать'}, 1600);
+  });
+});
+</script>
+
+</body>
+</html>
